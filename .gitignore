@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 *.root
 !tests/data/*.root
+PROJECT_GUIDE_CERN.md
+plan.md
