@@ -23,3 +23,4 @@
 - `src/make_sample.py` (RDataFrame Range+Snapshot) writes `tests/data/sample_10k.root` (369 KB, committed).
 - `tests/test_sample.py` checks 10,000 entries and the 6 branches: passes.
 - Note: on disk the branches are float32 (charge int32, nMuon uint32). Per the plan's rule, the mass is computed in float64.
+- Bug in the plan's .gitignore: `data/` also matched `tests/data/`, so the sample wasn't committed. Fixed with root-anchored `/data/` and `/build/` (and ignored `.pytest_cache/`).

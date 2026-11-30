@@ -1,5 +1,6 @@
-data/
-build/
+/data/
+/build/
 __pycache__/
+.pytest_cache/
 *.root
 !tests/data/*.root
