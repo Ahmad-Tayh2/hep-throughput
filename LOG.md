@@ -24,3 +24,8 @@
 - `tests/test_sample.py` checks 10,000 entries and the 6 branches: passes.
 - Note: on disk the branches are float32 (charge int32, nMuon uint32). Per the plan's rule, the mass is computed in float64.
 - Bug in the plan's .gitignore: `data/` also matched `tests/data/`, so the sample wasn't committed. Fixed with root-anchored `/data/` and `/build/` (and ignored `.pytest_cache/`).
+
+## A3 Physics + config
+- Formula from the guide (§A step 2): full 4-vector, `m² = (E1+E2)² − |p1+p2|²`, E = sqrt(p²+m²).
+- Decision: `invariant_mass(..., xp=math|numpy)` is one function used by every Python implementation, so the formula order is the same by construction. The C++ version must copy this exact order.
+- `configs/default.yaml` as in the plan. Tests: back-to-back 45.6 GeV gives 91.2, numpy == math bit-for-bit on that case, config loads. 4/4 pass, ruff clean.

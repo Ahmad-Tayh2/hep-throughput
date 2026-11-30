@@ -1,0 +1,4 @@
+data: data/Run2012BC_DoubleMuParked_Muons.root
+sample: tests/data/sample_10k.root
+bins: { n: 30000, lo: 0.25, hi: 300.0 } # same as ROOT tutorial df102
+step_size: '100 MB'
