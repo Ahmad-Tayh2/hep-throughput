@@ -18,3 +18,8 @@
 ## A1 Data
 - xrdcp from eospublic worked on the first try. The file is 2.24 GB in `data/` (gitignored).
 - Opens with uproot: **61,540,413 events**, branches nMuon, Muon_pt/eta/phi/mass/charge.
+
+## A2 10k sample
+- `src/make_sample.py` (RDataFrame Range+Snapshot) writes `tests/data/sample_10k.root` (369 KB, committed).
+- `tests/test_sample.py` checks 10,000 entries and the 6 branches: passes.
+- Note: on disk the branches are float32 (charge int32, nMuon uint32). Per the plan's rule, the mass is computed in float64.
