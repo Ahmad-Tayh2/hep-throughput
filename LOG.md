@@ -10,3 +10,7 @@
 ## 0.3 Repo
 - Decision: the repo is this project folder, not ~/hep-throughput (user's choice). plan.md, CLAUDE.md and LOG.md are committed.
 - Folders, .gitignore, pyproject.toml and a one-line README created. Public GitHub repo `hep-throughput`.
+
+## 0.4 environment.yml
+- Package names from the plan, pinned to the exact installed versions (python 3.11.18, root 6.40.04, uproot 5.7.9, awkward 2.15.1, numpy 2.4.6).
+- Not yet verified that it builds a fresh env. That gets checked in C2 (Docker).
