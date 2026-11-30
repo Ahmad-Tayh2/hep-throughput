@@ -29,3 +29,6 @@
 - Formula from the guide (§A step 2): full 4-vector, `m² = (E1+E2)² − |p1+p2|²`, E = sqrt(p²+m²).
 - Decision: `invariant_mass(..., xp=math|numpy)` is one function used by every Python implementation, so the formula order is the same by construction. The C++ version must copy this exact order.
 - `configs/default.yaml` as in the plan. Tests: back-to-back 45.6 GeV gives 91.2, numpy == math bit-for-bit on that case, config loads. 4/4 pass, ruff clean.
+
+## Fix: private docs out of the public repo
+- PROJECT_GUIDE_CERN.md and plan.md (CV wording, deadlines) had been pushed. Removed from every commit with `git filter-branch`, force-pushed, and gitignored. Both are kept locally.
