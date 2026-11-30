@@ -32,3 +32,4 @@
 
 ## Fix: private docs out of the public repo
 - PROJECT_GUIDE_CERN.md and plan.md (CV wording, deadlines) had been pushed. Removed from every commit with `git filter-branch`, force-pushed, and gitignored. Both are kept locally.
+- GitHub still served the old commits by hash, so the GitHub repo was deleted and recreated (public) from the clean history. Verified: the old commit 8203e97 returns "No commit found".
