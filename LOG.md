@@ -14,3 +14,7 @@
 ## 0.4 environment.yml
 - Package names from the plan, pinned to the exact installed versions (python 3.11.18, root 6.40.04, uproot 5.7.9, awkward 2.15.1, numpy 2.4.6).
 - Not yet verified that it builds a fresh env. That gets checked in C2 (Docker).
+
+## A1 Data
+- xrdcp from eospublic worked on the first try. The file is 2.24 GB in `data/` (gitignored).
+- Opens with uproot: **61,540,413 events**, branches nMuon, Muon_pt/eta/phi/mass/charge.
