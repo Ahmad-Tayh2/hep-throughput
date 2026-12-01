@@ -16,3 +16,9 @@ def invariant_mass(pt1, eta1, phi1, m1, pt2, eta2, phi2, m2, xp=math):
 def load_config(path="configs/default.yaml"):
     with open(path) as f:
         return yaml.safe_load(f)
+
+
+def bin_edges(b):
+    """Pure-Python copy of np.linspace(lo, hi, n+1): the edges np.histogram and ROOT use."""
+    step = (b["hi"] - b["lo"]) / b["n"]
+    return [i * step + b["lo"] for i in range(b["n"])] + [b["hi"]]

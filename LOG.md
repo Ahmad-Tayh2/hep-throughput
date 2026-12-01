@@ -33,3 +33,10 @@
 ## Fix: private docs out of the public repo
 - PROJECT_GUIDE_CERN.md and plan.md (CV wording, deadlines) had been pushed. Removed from every commit with `git filter-branch`, force-pushed, and gitignored. Both are kept locally.
 - GitHub still served the old commits by hash, so the GitHub repo was deleted and recreated (public) from the clean history. Verified: the old commit 8203e97 returns "No commit found".
+
+## A4 Implementation 1: Python loop
+- Binning check (scratch script, ROOT TH1D.FindBin vs numpy on 1.09M values incl. every bin edge ±1 ulp): ROOT 6.40 == np.histogram's edge rule (0 differences). The naive `int(n*(x-lo)/(hi-lo))` was wrong 11,737 times. Decision: every implementation uses the linspace edges, keeping `lo <= m < hi` like ROOT. Added `bin_edges()` (pure Python, tested equal to np.linspace).
+- `src/impl_loop.py`: uproot chunked read, `.tolist()` to plain Python floats, then a per-event loop. Selection is nMuon==2 and q1+q2==0.
+- Sample: 10,000 events, 4,504 selected, 4,478 in range.
+- 1M events: 371,508 selected, **4.67 s wall (~214k ev/s), 1.0 GB peak RSS** (cold, a single run, not the benchmark yet).
+- Histogram outputs are gitignored (`results/hist_*.txt`), and `results/.gitkeep` is added.
