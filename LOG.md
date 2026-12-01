@@ -49,3 +49,8 @@
 ## A6 Spectrum plot (milestone 1)
 - `src/plot_spectrum.py` reads `results/hist_columnar.txt` and draws log-log stairs with labels at PDG masses, saved to `plots/dimuon_spectrum.png` (committed).
 - All peaks visible: η, ρ/ω, φ, J/ψ, ψ(2S), Υ(1S,2S,3S) (3 separate peaks), Z. The 23.9M pairs in range.
+
+## A7 Z fit
+- `src/fit_z.py`: Gaussian + line, bins 70–110 GeV, curve_fit with Poisson (√N) weights (my choice, the plan didn't say). Saves `plots/z_fit.png`.
+- **Z mass = 90.722 ± 0.001 (stat) GeV**, σ = 2.52 GeV. Passes the plan's 90.5–91.5 check. But the fit is poor (χ²/ndf = 41): a Gaussian misses the peak's tails.
+- Cross-check (scratch, not committed): Breit–Wigner + line gives 90.726, χ²/ndf = 11. The mass doesn't depend on the shape. It is 0.47 GeV below PDG 91.19. Possibly the uncorrected muon momentum scale / FSR, **not confirmed**.
