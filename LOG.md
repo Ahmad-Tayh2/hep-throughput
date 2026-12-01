@@ -45,3 +45,7 @@
 - `src/impl_columnar.py`: `process_range(path, start, stop)` iterates in 100 MB pieces, masks `ak.num(pt)==2 & sum(charge)==0`, casts to float64, uses the same `invariant_mass(xp=np)`, then np.histogram. Values with m == hi are dropped to match the ROOT/loop rule.
 - `tests/test_agree.py` runs both CLIs on the sample: identical (4,478 entries). It's also byte-identical to the loop on 1M events.
 - Full file: **61,540,413 events, 23,947,405 in range, 20.6 s wall (~3.0M ev/s), 0.75 GB peak RSS** (single run, warm-ish cache).
+
+## A6 Spectrum plot (milestone 1)
+- `src/plot_spectrum.py` reads `results/hist_columnar.txt` and draws log-log stairs with labels at PDG masses, saved to `plots/dimuon_spectrum.png` (committed).
+- All peaks visible: η, ρ/ω, φ, J/ψ, ψ(2S), Υ(1S,2S,3S) (3 separate peaks), Z. The 23.9M pairs in range.
