@@ -40,3 +40,8 @@
 - Sample: 10,000 events, 4,504 selected, 4,478 in range.
 - 1M events: 371,508 selected, **4.67 s wall (~214k ev/s), 1.0 GB peak RSS** (cold, a single run, not the benchmark yet).
 - Histogram outputs are gitignored (`results/hist_*.txt`), and `results/.gitkeep` is added.
+
+## A5 Implementation 2: columnar
+- `src/impl_columnar.py`: `process_range(path, start, stop)` iterates in 100 MB pieces, masks `ak.num(pt)==2 & sum(charge)==0`, casts to float64, uses the same `invariant_mass(xp=np)`, then np.histogram. Values with m == hi are dropped to match the ROOT/loop rule.
+- `tests/test_agree.py` runs both CLIs on the sample: identical (4,478 entries). It's also byte-identical to the loop on 1M events.
+- Full file: **61,540,413 events, 23,947,405 in range, 20.6 s wall (~3.0M ev/s), 0.75 GB peak RSS** (single run, warm-ish cache).
