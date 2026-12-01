@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from src.physics import invariant_mass, load_config
+from src.physics import bin_edges, invariant_mass, load_config
 
 
 def test_back_to_back():
@@ -18,3 +18,8 @@ def test_numpy_matches_math():
 
 def test_config():
     assert load_config()["bins"] == {"n": 30000, "lo": 0.25, "hi": 300.0}
+
+
+def test_bin_edges_match_numpy():
+    b = load_config()["bins"]
+    assert bin_edges(b) == np.linspace(b["lo"], b["hi"], b["n"] + 1).tolist()
