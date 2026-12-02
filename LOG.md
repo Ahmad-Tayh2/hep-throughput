@@ -59,3 +59,11 @@
 - `src/impl_parallel.py`: splits `[0, N)` into `--workers` ranges (default: cpu_count), ProcessPoolExecutor runs `process_range`, sums the histograms.
 - Tests with 1 and 4 workers == columnar on the sample (8/8 tests pass).
 - Full file, 8 workers: **6.7 s wall (~9.2M ev/s)**, histogram byte-identical to columnar. The 0.70 GB RSS is the largest single process only; the summed RSS comes in A10.
+
+## A9 Implementation 4: C++ RDataFrame (milestone 2)
+- `cpp/dimuon.cpp`: EnableImplicitMT(threads), two Filters (lambdas), Define with my own double-precision `invariant_mass` (same operation order as physics.py), `Histo1D` with 30000 bins over 0.25–300 (hardcoded, commented "must match config").
+- Build: `$(root-config --cxx) -O2 ...`. Decision: the conda compiler ROOT was built with, not the system g++, to avoid libstdc++ mismatches. Checked that `root-config --cflags` has no -march, so no FMA to change the rounding.
+- Test `test_cpp` (needs build/dimuon): == columnar on the sample. 9/9 tests pass.
+- Full file, 8 threads: **5.0 s wall, 2.07 GB RSS**, 24,067,843 selected. Histogram **byte-identical** to columnar and parallel on all 61.5M events.
+- **df102** (copied to scratch, input path changed to the local file): pass nMuon==2 = 31,104,343, opposite charge = **24,067,843 = ours exactly**. df102 computes the mass in float, so only the counts are compared. Line added to README.
+- Trap found: running an impl with its defaults (sample input) overwrites `results/hist_*.txt` that the plots read from the full run. It happened once and I regenerated the file. The Makefile (C1) must always pass --input explicitly.
