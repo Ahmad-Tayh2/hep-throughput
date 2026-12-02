@@ -19,3 +19,10 @@ def test_loop_vs_columnar(tmp_path):
 @pytest.mark.parametrize("workers", [1, 4])
 def test_parallel(tmp_path, workers):
     assert run("impl_parallel", tmp_path, "--workers", str(workers)) == run("impl_columnar", tmp_path)
+
+
+def test_cpp(tmp_path):
+    # needs `make build` (build/dimuon) first
+    out = tmp_path / "cpp.txt"
+    subprocess.run(["build/dimuon", "tests/data/sample_10k.root", str(out), "4"], check=True)
+    assert out.read_text() == run("impl_columnar", tmp_path)
