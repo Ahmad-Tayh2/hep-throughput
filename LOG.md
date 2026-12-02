@@ -73,3 +73,14 @@
 - Decision: #3/#4 use **6 workers/threads = physical cores** (Ryzen 5 5600H, 6C/12T, 30 GiB, Samsung NVMe). It's a single constant `CORES`.
 - Results (warm cache): loop 0.20 M ev/s (1M events) | columnar 2.98 M ev/s, 0.77 GB | multi-process 9.24 M ev/s, 4.20 GB summed | **C++ 11.03 M ev/s, 1.63 GB, 54× the loop**.
 - Caveat: laptop, other apps running (~12 GB used). Numbers can move a few %.
+
+## A11 Scaling
+- `benchmarks/plot_scaling.py`: #3 and #4 at 1/2/4/8 cores (median of 3 + warm-up), giving `plots/scaling.png` and `results/scaling.md`. It also times each config on the 10k sample = fixed start-up cost.
+- Speedup at 8: multi-process **3.19×**, C++ **4.71×** (at 4: 2.84× and 3.28×). The best wall times are 6.45 s (#3, 8 workers) and 5.33 s (#4, 8 threads).
+- Measured causes (`benchmarks/why_scaling.py`, output in `results/why_scaling.md`, #3 only):
+  - Not start-up: the fixed cost is only 0.3–0.4 s, and wall minus fixed still scales the same way.
+  - Not load imbalance: slowest/mean task ≤ 1.07.
+  - Not the CPU clock: the mean clock goes *up* (3.6 → 3.9 GHz) with more tasks.
+  - It is per-task slowdown under concurrency: each task runs 1.31× slower with 4 at once, and 2.32× with 8. 8 > 6 physical cores, so pairs share a core (SMT). At 4 (no SMT), the likely cause is shared memory bandwidth / L3. **Not confirmed with hardware counters.**
+- The C++ causes are not measured separately. It's only known that 8 threads also cross into SMT.
+- Disk is not the bottleneck in these runs: warm page cache. Cold-cache behaviour is not measured.
