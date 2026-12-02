@@ -67,3 +67,9 @@
 - Full file, 8 threads: **5.0 s wall, 2.07 GB RSS**, 24,067,843 selected. Histogram **byte-identical** to columnar and parallel on all 61.5M events.
 - **df102** (copied to scratch, input path changed to the local file): pass nMuon==2 = 31,104,343, opposite charge = **24,067,843 = ours exactly**. df102 computes the mass in float, so only the counts are compared. Line added to README.
 - Trap found: running an impl with its defaults (sample input) overwrites `results/hist_*.txt` that the plots read from the full run. It happened once and I regenerated the file. The Makefile (C1) must always pass --input explicitly.
+
+## A10 Benchmark
+- `benchmarks/run.py`: each impl runs as a subprocess, 1 warm-up + 3 runs, median. Wall time comes from `/usr/bin/time -v` (whole process, start-up included). Peak memory = max(time's max RSS, psutil-sampled sum of RSS over the process tree every 50 ms), so one rule also covers #3's workers. Outputs go to /dev/null. Writes `results/benchmark.md` with the machine specs.
+- Decision: #3/#4 use **6 workers/threads = physical cores** (Ryzen 5 5600H, 6C/12T, 30 GiB, Samsung NVMe). It's a single constant `CORES`.
+- Results (warm cache): loop 0.20 M ev/s (1M events) | columnar 2.98 M ev/s, 0.77 GB | multi-process 9.24 M ev/s, 4.20 GB summed | **C++ 11.03 M ev/s, 1.63 GB, 54× the loop**.
+- Caveat: laptop, other apps running (~12 GB used). Numbers can move a few %.
