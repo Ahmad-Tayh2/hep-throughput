@@ -54,3 +54,8 @@
 - `src/fit_z.py`: Gaussian + line, bins 70–110 GeV, curve_fit with Poisson (√N) weights (my choice, the plan didn't say). Saves `plots/z_fit.png`.
 - **Z mass = 90.722 ± 0.001 (stat) GeV**, σ = 2.52 GeV. Passes the plan's 90.5–91.5 check. But the fit is poor (χ²/ndf = 41): a Gaussian misses the peak's tails.
 - Cross-check (scratch, not committed): Breit–Wigner + line gives 90.726, χ²/ndf = 11. The mass doesn't depend on the shape. It is 0.47 GeV below PDG 91.19. Possibly the uncorrected muon momentum scale / FSR, **not confirmed**.
+
+## A8 Implementation 3: parallel
+- `src/impl_parallel.py`: splits `[0, N)` into `--workers` ranges (default: cpu_count), ProcessPoolExecutor runs `process_range`, sums the histograms.
+- Tests with 1 and 4 workers == columnar on the sample (8/8 tests pass).
+- Full file, 8 workers: **6.7 s wall (~9.2M ev/s)**, histogram byte-identical to columnar. The 0.70 GB RSS is the largest single process only; the summed RSS comes in A10.
