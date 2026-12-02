@@ -84,3 +84,7 @@
   - It is per-task slowdown under concurrency: each task runs 1.31× slower with 4 at once, and 2.32× with 8. 8 > 6 physical cores, so pairs share a core (SMT). At 4 (no SMT), the likely cause is shared memory bandwidth / L3. **Not confirmed with hardware counters.**
 - The C++ causes are not measured separately. It's only known that 8 threads also cross into SMT.
 - Disk is not the bottleneck in these runs: warm page cache. Cold-cache behaviour is not measured.
+
+## A12 README (Part A complete)
+- README: one sentence, spectrum plot, Z mass (with the honest fit-quality note), df102 validation, benchmark table + machine, scaling plot + measured reasons, reproduce commands, citations.
+- Citation checked, not assumed: DOI 10.7483/OPENDATA.CMS.LVG5.QT81 resolves to record 12341. The real title is "DoubleMuParked dataset from 2012 in NanoAOD format reduced on muons", author S. Wunsch (my first draft wrongly said "CMS collaboration"; fixed). The parent DOIs from the df102 header resolve to records 6004/6030.
