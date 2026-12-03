@@ -7,12 +7,28 @@ multi-process, C++ ROOT RDataFrame) with **bit-identical histograms enforced by 
 
 ## Results
 
-**Z boson mass: 90.72 ± 0.001 (stat) GeV**: Gaussian + linear background fit, 70–110 GeV ([plot](plots/z_fit.png)).
-The fit is approximate (χ²/ndf = 41; a Breit–Wigner gives the same mass, 90.73 GeV). The value sits 0.47 GeV below
-the world average 91.19 GeV. No muon momentum-scale correction is applied.
+**Z boson mass: 90.861 ± 0.002 (stat) ± 0.140 (syst) GeV** ([plot](plots/z_fit.png)). The fit is a Voigt profile
+(a Breit–Wigner with Γ_Z fixed at 2.4952 GeV, convolved with a Gaussian for the detector resolution) plus an
+exponential background, on 0.25 GeV bins (exactly 0.2498 GeV: 25 merged histogram bins), 86–96 GeV.
+The systematic is the largest shift of the mass when the fit window changes:
+
+| Window (GeV) | Pairs in window | m_Z (GeV) | stat (GeV) | Gaussian σ (GeV) | χ²/ndf |
+|---|---|---|---|---|---|
+| **86–96 (nominal)** | 4,134,208 | 90.861 | 0.002 | 1.282 | 15.83 |
+| 80–102 | 4,935,255 | 90.773 | 0.001 | 1.484 | 182.27 |
+| 70–110 | 5,449,550 | 90.721 | 0.001 | 1.574 | 330.36 |
+
+The statistical error is tiny because the window holds 4.1M pairs. A peak position is known to about
+width/√N ≈ 1.3 GeV / 2000 ≈ 0.001 GeV. So the sample size does not limit the precision; the model does. With this
+many events the simple shape no longer describes the peak in detail (low-side radiative tail, non-Gaussian
+resolution), as the χ²/ndf values show, and the mass moves by 0.14 GeV with the window. The remaining 0.33 GeV gap
+to the world average (91.188 GeV) is not covered by this systematic. No muon momentum-scale correction is applied,
+and that effect is not evaluated here.
 
 **Validated against ROOT tutorial df102** (`df102_NanoAODDimuonAnalysis.C`, run on the same file): both select
 **24,067,843** opposite-charge dimuon events out of 61,540,413 (31,104,343 with exactly two muons).
+Of these, 23,947,405 fall inside the histogram range 0.25–300 GeV: 112,529 pairs have a mass below 0.25 GeV, and
+7,909 have 300 GeV or more.
 
 ### Benchmark
 

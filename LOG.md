@@ -88,3 +88,11 @@
 ## A12 README (Part A complete)
 - README: one sentence, spectrum plot, Z mass (with the honest fit-quality note), df102 validation, benchmark table + machine, scaling plot + measured reasons, reproduce commands, citations.
 - Citation checked, not assumed: DOI 10.7483/OPENDATA.CMS.LVG5.QT81 resolves to record 12341. The real title is "DoubleMuParked dataset from 2012 in NanoAOD format reduced on muons", author S. Wunsch (my first draft wrongly said "CMS collaboration"; fixed). The parent DOIs from the df102 header resolve to records 6004/6030.
+
+## A7 redo: Z fit (user request)
+- `src/fit_z.py` rewritten: rebinned by merging 25 bins = **0.2498 GeV** (exact 0.25 GeV is impossible: the fine bins are 0.0099917 GeV). Voigt (`scipy.special.voigt_profile`, BW HWHM = Γ_Z/2 with Γ_Z = 2.4952 fixed) + exp background, Poisson weights.
+- Nominal 86–96: **m_Z = 90.861 ± 0.002 (stat)**, σ_gauss 1.28 GeV, χ²/ndf 15.8. 80–102: 90.773 (χ² 182). 70–110: 90.721 (χ² 330).
+- Decision: syst = largest |shift from nominal| = **0.140 GeV**. Result: **90.861 ± 0.002 (stat) ± 0.140 (syst) GeV**.
+- Stat error is tiny: 4.1M pairs in the window, ~width/√N. The model shape limits the result, not statistics. The 0.33 GeV gap to PDG 91.188 isn't covered (no momentum-scale correction, not evaluated).
+- Measured selected vs in-range (scratch script over the full file): 24,067,843 selected = 23,947,405 in range + 112,529 below 0.25 GeV + 7,909 ≥ 300 GeV, 0 NaN.
+- README updated with all of the above.
