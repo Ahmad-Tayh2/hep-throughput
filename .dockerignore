@@ -1,0 +1,8 @@
+data/
+build/
+.git/
+results/hist_*.txt
+**/__pycache__/
+.pytest_cache/
+plan.md
+PROJECT_GUIDE_CERN.md
