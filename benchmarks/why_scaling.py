@@ -32,6 +32,7 @@ def concurrent(n):
 if __name__ == "__main__":
     timed(0, N_EVENTS)  # warm-up
     alone, mhz1 = concurrent(1)
+    print("# Why #3 stops scaling (`python -m benchmarks.why_scaling`)\n")
     print(f"| Tasks at once | Mean task time (s) | Ideal (1-task time / n) | Slowdown per task | Slowest / mean task | Mean CPU MHz |\n|---|---|---|---|---|---|\n"
           f"| 1 | {alone[0]:.2f} | {alone[0]:.2f} | 1.00 | 1.00 | {mhz1:.0f} |")
     for n in [2, 4, 8]:
