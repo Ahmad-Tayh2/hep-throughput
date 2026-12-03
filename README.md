@@ -1,4 +1,4 @@
-# hep-throughput
+# hep-throughput [![CI](https://github.com/Ahmad-Tayh2/hep-throughput/actions/workflows/ci.yml/badge.svg)](https://github.com/Ahmad-Tayh2/hep-throughput/actions/workflows/ci.yml)
 
 The dimuon mass spectrum from **61.5M CMS Open Data events**, computed 4 ways (Python loop, columnar NumPy,
 multi-process, C++ ROOT RDataFrame) with **bit-identical histograms enforced by tests**, and benchmarked.
