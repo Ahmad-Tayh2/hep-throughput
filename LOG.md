@@ -107,3 +107,8 @@
 - The base image has no `make`, so `make=4.4.1` (conda-forge) was added to environment.yml and installed in the local env too.
 - `.dockerignore`: data/ (2.2 GB), build/, .git, caches, hist outputs, and the private plan.md / PROJECT_GUIDE_CERN.md.
 - Checks: `docker build` ok (this also confirms environment.yml builds a fresh env, the open point from 0.4). `docker run --rm hep-throughput make test`: 9 passed. Image 4.54 GB, ROOT 6.40.04.
+
+## C3 CI
+- `.github/workflows/ci.yml`: on push, ubuntu-latest, `actions/checkout@v7` + `mamba-org/setup-micromamba@v3` (latest majors, checked via the GitHub API) with environment.yml + env cache, `bash -el` shell. Steps: ruff, make build, make test.
+- First run **green in 56 s**. The log shows ruff clean and "9 passed". Badge on the README's first line.
+- Two commits (workflow, then this log), because the CI result only exists after the push.
