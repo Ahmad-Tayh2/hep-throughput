@@ -96,3 +96,8 @@
 - Stat error is tiny: 4.1M pairs in the window, ~width/√N. The model shape limits the result, not statistics. The 0.33 GeV gap to PDG 91.188 isn't covered (no momentum-scale correction, not evaluated).
 - Measured selected vs in-range (scratch script over the full file): 24,067,843 selected = 23,947,405 in range + 112,529 below 0.25 GeV + 7,909 ≥ 300 GeV, 0 NaN.
 - README updated with all of the above.
+
+## C1 Makefile
+- Targets: data, sample, build, test, bench (benchmark + scaling + why_scaling), plots (full columnar run, then spectrum + Z fit). Every run passes `--input` explicitly (fixes the overwrite trap from A9). `why_scaling.py` now prints its own title, so its output file is fully generated.
+- Decision: the `k8s-*` targets are not added yet. They come with Part K.
+- Checks: `make -n bench` ok, `make plots` regenerates byte-identical plots, **fresh `git clone` + `make test`: 9 passed**.
