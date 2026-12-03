@@ -101,3 +101,9 @@
 - Targets: data, sample, build, test, bench (benchmark + scaling + why_scaling), plots (full columnar run, then spectrum + Z fit). Every run passes `--input` explicitly (fixes the overwrite trap from A9). `why_scaling.py` now prints its own title, so its output file is fully generated.
 - Decision: the `k8s-*` targets are not added yet. They come with Part K.
 - Checks: `make -n bench` ok, `make plots` regenerates byte-identical plots, **fresh `git clone` + `make test`: 9 passed**.
+
+## C2 Dockerfile
+- Base pinned to `condaforge/miniforge3:26.9.4-0` (same conda as `latest`; a tag is reproducible, `latest` isn't). Env from environment.yml, then `ENV PATH=.../envs/hep/bin ROOTSYS=...`, with no `conda activate` (checked: ROOT's activate script only sets ROOTSYS). `RUN make build`, CMD `make test`.
+- The base image has no `make`, so `make=4.4.1` (conda-forge) was added to environment.yml and installed in the local env too.
+- `.dockerignore`: data/ (2.2 GB), build/, .git, caches, hist outputs, and the private plan.md / PROJECT_GUIDE_CERN.md.
+- Checks: `docker build` ok (this also confirms environment.yml builds a fresh env, the open point from 0.4). `docker run --rm hep-throughput make test`: 9 passed. Image 4.54 GB, ROOT 6.40.04.
