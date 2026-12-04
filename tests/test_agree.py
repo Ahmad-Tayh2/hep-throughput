@@ -26,3 +26,7 @@ def test_cpp(tmp_path):
     out = tmp_path / "cpp.txt"
     subprocess.run(["build/dimuon", "tests/data/sample_10k.root", str(out), "4"], check=True)
     assert out.read_text() == run("impl_columnar", tmp_path)
+
+
+def test_dask_local(tmp_path):
+    assert run("impl_dask", tmp_path, "--workers", "2") == run("impl_columnar", tmp_path)

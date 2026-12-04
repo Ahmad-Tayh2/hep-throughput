@@ -118,3 +118,9 @@
 - A dry run showed only NEW packages, with no pinned version changed.
 - Versions: dask 2026.11.0, distributed 2026.11.0, dask-kubernetes 2026.3.0, kind 0.33.0, kubectl 1.37.4, helm 4.3.3. All plan checks pass.
 - Image rebuilt: Python 3.11.18 / dask / distributed are identical in the image and on the laptop. `make test` in the image: 9 passed.
+
+## K1 Implementation 5: Dask (local)
+- `src/impl_dask.py`: one range per worker (count from `client.nthreads()`), `client.map(process_range)`, then `client.submit(sum)`. With no `--scheduler`, starts `LocalCluster(n_workers=--workers, threads_per_worker=1)`. The event count is read on a worker (`num_entries`), so `--input` can be a path that exists only inside the cluster.
+- Checked: in distributed 2026.11 `scheduler_info()` lists all workers by default (I had remembered a cap of 5 — wrong). `nthreads()` is used anyway.
+- `test_dask_local` (2 workers) == columnar on the sample, runs in CI without k8s. 10/10 pass.
+- Full file, LocalCluster with 6 workers: byte-identical to columnar.
