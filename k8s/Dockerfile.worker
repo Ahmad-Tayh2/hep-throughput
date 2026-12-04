@@ -1,0 +1,11 @@
+# Slim image for the Dask pods: only what process_range needs (no ROOT), so it fits on the kind nodes.
+# Versions come from environment.yml, so they are identical to the laptop and the main image.
+FROM condaforge/miniforge3:26.9.4-0
+WORKDIR /app
+COPY environment.yml .
+RUN conda create -y -n hep -c conda-forge \
+      $(grep -E '^  - (python|numpy|awkward|uproot|pyyaml|dask|distributed)=' environment.yml | sed 's/^  - //') \
+    && conda clean -afy
+ENV PATH=/opt/conda/envs/hep/bin:$PATH PYTHONPATH=/app
+COPY configs configs
+COPY src src

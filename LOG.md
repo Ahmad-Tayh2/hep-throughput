@@ -124,3 +124,10 @@
 - Checked: in distributed 2026.11 `scheduler_info()` lists all workers by default (I had remembered a cap of 5 — wrong). `nthreads()` is used anyway.
 - `test_dask_local` (2 workers) == columnar on the sample, runs in CI without k8s. 10/10 pass.
 - Full file, LocalCluster with 6 workers: byte-identical to columnar.
+
+## K2 kind cluster
+- Disk problem: only 11 GB free, and the full image grew to 5.4 GB in K0 (I had estimated +150 MB; it was +0.85 GB). **User decision: a slim worker image.** `k8s/Dockerfile.worker` builds image `hep-dask` (1.38 GB) with only python/numpy/awkward/uproot/pyyaml/dask/distributed, pins read from environment.yml (one source). Versions verified identical to the laptop.
+- `k8s/kind-config.yaml`: 1 control-plane + 2 workers, extraMounts data→/data (read-only) and results→/results (for K4). Relative hostPaths work (checked in the node), so no home path in the repo.
+- Image loaded only on the 2 worker nodes. `kubectl get nodes`: 3 Ready (k8s v1.37.0).
+- Even so, the disk hit **100% (1.6 GB free)**: kind node volumes plus per-node image copies used ~9 GB. Freed only things created this session: conda tarball cache (`conda clean --all`, 1.3 GB), the rebuildable `hep-throughput` image, and Docker build cache (8.8 GB, from today's builds). Now 12 GB free. Rebuild `hep-throughput` for C4.
+- Makefile: `k8s-up` (build worker image, create cluster, load image) and `k8s-down`.

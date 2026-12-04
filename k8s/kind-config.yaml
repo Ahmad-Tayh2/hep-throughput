@@ -1,0 +1,11 @@
+# kind create cluster --name hep --config k8s/kind-config.yaml   (run from the repo root: paths are relative)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker
+    extraMounts: &mounts
+      - { hostPath: data, containerPath: /data, readOnly: true }
+      - { hostPath: results, containerPath: /results }  # K4: the Job writes its histogram here
+  - role: worker
+    extraMounts: *mounts
