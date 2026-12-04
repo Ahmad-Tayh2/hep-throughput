@@ -112,3 +112,9 @@
 - `.github/workflows/ci.yml`: on push, ubuntu-latest, `actions/checkout@v7` + `mamba-org/setup-micromamba@v3` (latest majors, checked via the GitHub API) with environment.yml + env cache, `bash -el` shell. Steps: ruff, make build, make test.
 - First run **green in 56 s**. The log shows ruff clean and "9 passed". Badge on the README's first line.
 - Two commits (workflow, then this log), because the CI result only exists after the push.
+
+## K0 Install
+- kind/kubectl/helm were not installed. Decision: install all of them from conda-forge into the `hep` env and pin them in environment.yml (one env everywhere, no sudo, ~+150 MB on the image). Package names checked: `kubernetes-kind` (`kind` is only an alias that fails to install), `kubernetes-client` (= kubectl), `kubernetes-helm`.
+- A dry run showed only NEW packages, with no pinned version changed.
+- Versions: dask 2026.11.0, distributed 2026.11.0, dask-kubernetes 2026.3.0, kind 0.33.0, kubectl 1.37.4, helm 4.3.3. All plan checks pass.
+- Image rebuilt: Python 3.11.18 / dask / distributed are identical in the image and on the laptop. `make test` in the image: 9 passed.
