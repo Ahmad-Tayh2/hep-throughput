@@ -138,3 +138,10 @@
 - `client.get_versions(check=True)` with warnings as errors: passed (laptop == pods).
 - **Full 61,540,413 events on k8s (2 workers, via port-forward): histogram byte-identical to columnar, 20.05 s wall.**
 - `make k8s-up` now also installs the operator (`helm --wait`), applies the cluster and waits for the pods. The DaskCluster status lags behind (Pending while pods run), so it isn't used. A first wait on the deployments raced (worker deployments not created yet), replaced by `wait --for=create pod -l component=worker` + `wait Ready`. Full `make k8s-down && make k8s-up` from scratch: 2 min 57 s. The new waits were re-tested by re-applying the DaskCluster only. Remaining small race: --for=create returns when the first worker pod exists. K4 closes it client-side.
+
+## K4 Driver as a Kubernetes Job
+- `k8s/job.yaml`: Job `dimuon`, image hep-dask, runs `src.impl_dask --scheduler tcp://hep-scheduler:8786 --workers 2`, writes `/results/hist_k8s_job.txt` (hostPath → repo results/). No port-forward.
+- Decision: `runAsUser/runAsGroup: 1000` (checked `id -u` = owner of results/), so the output isn't a root-owned file in the repo.
+- `impl_dask`: with `--scheduler`, `--workers N` now waits for N workers (`wait_for_workers`, 300 s). This closes the K3 race. LocalCluster default stays 4. Tests 10/10.
+- Result: `kubectl logs job/dimuon` → "events 61540413 in_range 23947405 workers 2". The file is owned by ahmad and **byte-identical to columnar**.
+- Re-running needs `kubectl delete job dimuon` first (Jobs are immutable).
