@@ -33,6 +33,11 @@ k8s-up:
 	docker build -t hep-dask -f k8s/Dockerfile.worker .
 	kind create cluster --name hep --config k8s/kind-config.yaml
 	kind load docker-image hep-dask --name hep --nodes hep-worker,hep-worker2
+	helm install --repo https://helm.dask.org --create-namespace -n dask-operator --version 2026.3.0 --wait dask-operator dask-kubernetes-operator
+	kubectl apply -f k8s/dask-cluster.yaml
+	# the DaskCluster status lags behind, so wait on the pods the operator creates
+	kubectl wait --for=create pod -l dask.org/component=worker --timeout=120s
+	kubectl wait --for=condition=Ready pod -l dask.org/cluster-name=hep --timeout=300s
 
 k8s-down:
 	kind delete cluster --name hep
