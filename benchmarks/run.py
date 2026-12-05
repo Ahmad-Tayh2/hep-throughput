@@ -5,6 +5,7 @@ import sys
 import time
 
 import psutil
+from dask.distributed import Client
 
 from src.physics import load_config
 
@@ -13,6 +14,23 @@ CORES = 6  # physical cores of the benchmark machine (Ryzen 5 5600H, 12 threads)
 LOOP_EVENTS = 1_000_000
 FULL_EVENTS = 61_540_413
 PY = [sys.executable, "-m"]
+K8S = "--k8s" in sys.argv  # also run #5 on the kind cluster (needs `make k8s-up` and a port-forward to 8786)
+SCHED = "tcp://localhost:8786"
+
+
+def k8s_cmd(n, max_events=None):
+    """#5: driver on the laptop, n Dask workers in kind pods reading the node's /data."""
+    extra = ["--max-events", str(max_events)] if max_events else []
+    return PY + ["src.impl_dask", "--scheduler", SCHED, "--workers", str(n), "--input", "/data/" + DATA.rsplit("/", 1)[1],
+                 "--output", "/dev/null", *extra]
+
+
+def scale(n):
+    """Scale the Dask worker group and wait until the scheduler sees exactly n workers (leaving ones linger)."""
+    subprocess.run(["kubectl", "scale", "daskworkergroup", "hep-default", f"--replicas={n}"], check=True)
+    with Client(SCHED) as c:
+        while len(c.nthreads()) != n:
+            time.sleep(1)
 
 IMPLS = [  # name, command, events processed
     ("1. Python loop", PY + ["src.impl_loop", "--input", DATA, "--max-events", str(LOOP_EVENTS), "--output", "/dev/null"], LOOP_EVENTS),
@@ -53,17 +71,25 @@ def machine():
 
 def main():
     rows = []
-    for name, cmd, events in IMPLS:
+    impls = IMPLS + ([(f"5. Dask on Kubernetes ({CORES} workers)", k8s_cmd(CORES), FULL_EVENTS)] if K8S else [])
+    for name, cmd, events in impls:
+        k8s = name.startswith("5.")
+        if k8s:
+            scale(CORES)
         wall, mem = median_run(cmd)
+        mem = None if k8s else mem  # the work runs in the pods: the laptop process's RSS would mislead
         rows.append((name, events, wall, mem))
-        print(f"{name}: {wall:.2f} s, {events / wall / 1e6:.2f} M ev/s, {mem:.2f} GB", flush=True)
+        print(f"{name}: {wall:.2f} s, {events / wall / 1e6:.2f} M ev/s, {mem} GB", flush=True)
     base = rows[0][1] / rows[0][2]
     lines = ["| Implementation | Events | Wall time (s) | Events/s | Speedup vs loop | Peak memory (GB) |", "|---|---|---|---|---|---|"]
-    lines += [f"| {n} | {e:,} | {w:.2f} | {e / w / 1e6:.2f} M | {e / w / base:.0f}× | {m:.2f} |" for n, e, w, m in rows]
+    lines += [f"| {n} | {e:,} | {w:.2f} | {e / w / 1e6:.2f} M | {e / w / base:.0f}× | {'n/a' if m is None else f'{m:.2f}'} |"
+              for n, e, w, m in rows]
     with open("results/benchmark.md", "w") as f:
         f.write("# Benchmark\n\nMedian of 3 runs after 1 warm-up run (warm page cache). Wall time is the whole process "
                 "(interpreter/ROOT start-up included). Peak memory: max RSS for one process, summed RSS over all processes "
-                "for #3 (sampled every 50 ms).\n\n" + "\n".join(lines) + "\n\n## Machine\n\n" + machine() + "\n")
+                "for #3 (sampled every 50 ms). #5: driver on the laptop (port-forward), Dask workers in kind pods with "
+                "1 CPU / 2 Gi each, all on this one machine. Its memory is not measured.\n\n"
+                + "\n".join(lines) + "\n\n## Machine\n\n" + machine() + "\n")
 
 
 if __name__ == "__main__":

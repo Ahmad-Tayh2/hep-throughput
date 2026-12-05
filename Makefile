@@ -2,7 +2,7 @@
 DATA := data/Run2012BC_DoubleMuParked_Muons.root
 URL := root://eospublic.cern.ch//eos/opendata/cms/derived-data/AOD2NanoAODOutreachTool/Run2012BC_DoubleMuParked_Muons.root
 
-.PHONY: data sample build test bench plots k8s-up k8s-down
+.PHONY: data sample build test bench plots k8s-up k8s-bench k8s-down
 
 data: $(DATA)
 $(DATA):
@@ -38,6 +38,11 @@ k8s-up:
 	# the DaskCluster status lags behind, so wait on the pods the operator creates
 	kubectl wait --for=create pod -l dask.org/component=worker --timeout=120s
 	kubectl wait --for=condition=Ready pod -l dask.org/cluster-name=hep --timeout=300s
+
+# Same benchmarks plus #5 on the cluster (re-runs #1-#4 too). The port-forward lives only for this target.
+k8s-bench: build $(DATA)
+	kubectl port-forward svc/hep-scheduler 8786:8786 & pf=$$!; sleep 3; \
+	python -m benchmarks.run --k8s && python -m benchmarks.plot_scaling --k8s; s=$$?; kill $$pf; exit $$s
 
 k8s-down:
 	kind delete cluster --name hep

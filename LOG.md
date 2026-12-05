@@ -145,3 +145,15 @@
 - `impl_dask`: with `--scheduler`, `--workers N` now waits for N workers (`wait_for_workers`, 300 s). This closes the K3 race. LocalCluster default stays 4. Tests 10/10.
 - Result: `kubectl logs job/dimuon` → "events 61540413 in_range 23947405 workers 2". The file is owned by ahmad and **byte-identical to columnar**.
 - Re-running needs `kubectl delete job dimuon` first (Jobs are immutable).
+
+## K5 Benchmark on Kubernetes
+- `run.py` / `plot_scaling.py --k8s` add #5: `kubectl scale daskworkergroup hep-default`, then wait until the scheduler sees exactly N workers (leaving workers linger). #5's fixed cost uses `--max-events 10000` on /data (the sample isn't mounted). #5's memory = n/a (the work runs in pods). `make k8s-bench` port-forwards, runs both, then stops. Total 14 min 50 s.
+- New run (all 5): loop 0.21 | columnar 3.04 | multi-process 9.44 | C++ 11.27 | **Dask on k8s 6.86 M ev/s** (6 workers, 8.97 s = 1.38× slower than #3). Speedup at 8: #3 3.12×, #4 4.51×, #5 3.04×.
+- Why #5 is slower, measured step by step (`benchmarks/why_dask.py` → `results/why_dask.md`):
+  - Fixed cost is only 0.7 vs 0.4 s.
+  - The hep-dask image (21.0 s) and `--cpus=1` (20.8 s) equal the laptop (20.5 s).
+  - A plain thread (20.2 s) and Dask's profiler off (28.1 s) are not it.
+  - **It's Dask's nanny default `MALLOC_TRIM_THRESHOLD_=65536`**: plain process + that var 27.8 s, default Dask worker 28.8 s, Dask worker with it unset 21.1 s.
+- Trap: the nanny also sets the variable in the parent process, so a later "unset" cluster inherited it (the first why_dask run showed 27.8 s). The script now pops it and asserts the worker's real env.
+- I did **not** change the cluster config: the benchmark shows Dask defaults. Unsetting the var is an option for the user.
+- Dashboard screenshot (gstack browse; bun was in ~/.bun/bin, not on PATH) → `plots/dask_dashboard.png`. README: 5-way table, #5 section with the honest kind note and the measured cause.

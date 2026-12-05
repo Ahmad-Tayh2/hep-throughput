@@ -1,8 +1,8 @@
-"""Speedup vs cores for #3 and #4. Also times each config on the 10k sample = fixed start-up cost.
+"""Speedup vs cores for #3 and #4 (and #5 with --k8s). Also times each config on 10k events = fixed start-up cost.
 Writes results/scaling.md and plots/scaling.png."""
 import matplotlib.pyplot as plt
 
-from benchmarks.run import DATA, PY, median_run
+from benchmarks.run import DATA, K8S, PY, k8s_cmd, median_run, scale
 from src.physics import load_config
 
 CORES = [1, 2, 4, 8]
@@ -10,12 +10,21 @@ SAMPLE = load_config()["sample"]
 
 
 def cmds(path, n):
-    return {"3. Multi-process": PY + ["src.impl_parallel", "--input", path, "--workers", str(n), "--output", "/dev/null"],
-            "4. C++ RDataFrame": ["build/dimuon", path, "/dev/null", str(n)]}
+    c = {"3. Multi-process": PY + ["src.impl_parallel", "--input", path, "--workers", str(n), "--output", "/dev/null"],
+         "4. C++ RDataFrame": ["build/dimuon", path, "/dev/null", str(n)]}
+    if K8S:  # the sample isn't mounted in the cluster: first 10k events of the full file instead
+        c["5. Dask on Kubernetes"] = k8s_cmd(n, 10_000 if path == SAMPLE else None)
+    return c
 
 
-wall = {name: [median_run(cmds(DATA, n)[name])[0] for n in CORES] for name in cmds(DATA, 1)}
-fixed = {name: [median_run(cmds(SAMPLE, n)[name])[0] for n in CORES] for name in cmds(DATA, 1)}
+names = list(cmds(DATA, 1))
+wall, fixed = {k: [] for k in names}, {k: [] for k in names}
+for n in CORES:
+    if K8S:
+        scale(n)
+    for k in names:
+        wall[k].append(median_run(cmds(DATA, n)[k])[0])
+        fixed[k].append(median_run(cmds(SAMPLE, n)[k])[0])
 
 lines = ["| Implementation | Cores | Wall (s) | Speedup | Fixed cost (s, 10k-event run) | Speedup of wall − fixed |", "|---|---|---|---|---|---|"]
 fig, ax = plt.subplots(figsize=(6, 5))
