@@ -131,3 +131,10 @@
 - Image loaded only on the 2 worker nodes. `kubectl get nodes`: 3 Ready (k8s v1.37.0).
 - Even so, the disk hit **100% (1.6 GB free)**: kind node volumes plus per-node image copies used ~9 GB. Freed only things created this session: conda tarball cache (`conda clean --all`, 1.3 GB), the rebuildable `hep-throughput` image, and Docker build cache (8.8 GB, from today's builds). Now 12 GB free. Rebuild `hep-throughput` for C4.
 - Makefile: `k8s-up` (build worker image, create cluster, load image) and `k8s-down`.
+
+## K3 Dask on the cluster (milestone 3)
+- Read from the installed dask-kubernetes, not from memory: Helm chart `dask-kubernetes-operator` from helm.dask.org, version **2026.3.0** (= dask-kubernetes), and a DaskCluster example from its test resources. The image has `dask worker` / `dask scheduler`.
+- `k8s/dask-cluster.yaml`: cluster `hep`, image `hep-dask` (`imagePullPolicy: Never`), worker requests = limits = 1 CPU / 2 Gi, `--nthreads 1`, hostPath /data mounted read-only.
+- `client.get_versions(check=True)` with warnings as errors: passed (laptop == pods).
+- **Full 61,540,413 events on k8s (2 workers, via port-forward): histogram byte-identical to columnar, 20.05 s wall.**
+- `make k8s-up` now also installs the operator (`helm --wait`), applies the cluster and waits for the pods. The DaskCluster status lags behind (Pending while pods run), so it isn't used. A first wait on the deployments raced (worker deployments not created yet), replaced by `wait --for=create pod -l component=worker` + `wait Ready`. Full `make k8s-down && make k8s-up` from scratch: 2 min 57 s. The new waits were re-tested by re-applying the DaskCluster only. Remaining small race: --for=create returns when the first worker pod exists. K4 closes it client-side.
