@@ -1,7 +1,8 @@
 # hep-throughput [![CI](https://github.com/Ahmad-Tayh2/hep-throughput/actions/workflows/ci.yml/badge.svg)](https://github.com/Ahmad-Tayh2/hep-throughput/actions/workflows/ci.yml)
 
-The dimuon mass spectrum from **61.5M CMS Open Data events**, computed 4 ways (Python loop, columnar NumPy,
-multi-process, C++ ROOT RDataFrame) with **bit-identical histograms enforced by tests**, and benchmarked.
+The dimuon mass spectrum from **61.5M CMS Open Data events**, computed 5 ways (Python loop, columnar NumPy,
+multi-process, C++ ROOT RDataFrame, Dask on Kubernetes) with **bit-identical histograms enforced by tests**,
+and benchmarked.
 
 ![Dimuon spectrum](plots/dimuon_spectrum.png)
 
@@ -37,19 +38,41 @@ cache**). The wall time includes interpreter / ROOT start-up. Full table and met
 
 | Implementation | Events | Wall time (s) | Events/s | Speedup vs loop | Peak memory (GB) |
 |---|---|---|---|---|---|
-| 1. Python loop | 1,000,000 | 4.89 | 0.20 M | 1× | 1.05 |
-| 2. Columnar (1 process) | 61,540,413 | 20.62 | 2.98 M | 15× | 0.77 |
-| 3. Multi-process (6 workers) | 61,540,413 | 6.66 | 9.24 M | 45× | 4.20 |
-| 4. C++ RDataFrame (6 threads) | 61,540,413 | 5.58 | 11.03 M | 54× | 1.63 |
+| 1. Python loop | 1,000,000 | 4.73 | 0.21 M | 1× | 1.08 |
+| 2. Columnar (1 process) | 61,540,413 | 20.24 | 3.04 M | 14× | 0.81 |
+| 3. Multi-process (6 workers) | 61,540,413 | 6.52 | 9.44 M | 45× | 4.17 |
+| 4. C++ RDataFrame (6 threads) | 61,540,413 | 5.46 | 11.27 M | 53× | 1.64 |
+| 5. Dask on Kubernetes (6 workers) | 61,540,413 | 8.97 | 6.86 M | 32× | n/a |
 
 ### Scaling
 
 ![Scaling](plots/scaling.png)
 
-At 8 cores, multi-process reaches 3.2× and C++ 4.7×. Measured for #3 ([results/why_scaling.md](results/why_scaling.md)):
-start-up cost (0.4 s), load imbalance (≤7%) and the CPU clock (it rises) are not the cause. Instead, each task runs
-slower when others run at the same time: 1.3× slower with 4 tasks and 2.3× with 8, where 8 > 6 physical cores, so
-SMT threads share a core.
+At 8 cores, multi-process reaches 3.1×, C++ 4.5× and Dask on Kubernetes 3.0× ([results/scaling.md](results/scaling.md)).
+Measured for #3 ([results/why_scaling.md](results/why_scaling.md)): start-up cost (0.4 s), load imbalance (≤7%) and the
+CPU clock (it rises) are not the cause. Instead, each task runs slower when others run at the same time: 1.3× slower
+with 4 tasks and 2.3× with 8, where 8 > 6 physical cores, so SMT threads share a core.
+
+### Implementation 5: Dask on Kubernetes
+
+The same `process_range` runs on Dask workers that the [Dask Kubernetes operator](https://kubernetes.dask.org)
+schedules on a local [kind](https://kind.sigs.k8s.io) cluster (1 control-plane + 2 worker nodes). Each worker pod is
+limited to 1 CPU / 2 Gi and reads the data file through a `hostPath` mount. The driver runs on the laptop or as a
+Kubernetes Job (`k8s/job.yaml`). It gives the identical histogram on all 61.5M events.
+
+**Honest note:** kind runs every node on this one machine. These numbers measure what Dask and Kubernetes **cost**
+compared with plain multiprocessing (#3), not multi-machine scaling.
+
+With 6 workers it is 1.38× slower than #3 (8.97 s vs 6.52 s). Measured, not guessed
+([results/why_dask.md](results/why_dask.md)):
+- Scheduling, serialisation and pod start-up are small: the fixed cost of a 10k-event run is 0.7 s vs 0.4 s for #3.
+- The container image and the 1-CPU pod limit change nothing: 21.0 s and 20.8 s vs 20.5 s for one full-file task.
+- The cost is a Dask default. To keep worker memory low, the Dask nanny starts workers with
+  `MALLOC_TRIM_THRESHOLD_=65536`, so glibc returns freed memory to the OS at once. This code allocates large arrays
+  for every chunk, so one full-file task takes **28.8 s** in a default Dask worker, against **21.1 s** with the
+  variable unset (20.9 s in a plain process).
+
+![Dask dashboard during a 6-worker run](plots/dask_dashboard.png)
 
 ## Reproduce
 

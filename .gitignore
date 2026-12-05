@@ -7,3 +7,4 @@ __pycache__/
 PROJECT_GUIDE_CERN.md
 plan.md
 results/hist_*.txt
+.gstack/
