@@ -1,0 +1,22 @@
+# The driver runs inside the cluster: kubectl apply -f k8s/job.yaml && kubectl logs -f job/dimuon
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dimuon
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext: { runAsUser: 1000, runAsGroup: 1000 } # host owner of results/ (`id -u`), so the file isn't root-owned
+      containers:
+        - name: driver
+          image: hep-dask
+          imagePullPolicy: Never
+          command: [python, -m, src.impl_dask, --scheduler, tcp://hep-scheduler:8786, --workers, "2",
+                    --input, /data/Run2012BC_DoubleMuParked_Muons.root, --output, /results/hist_k8s_job.txt]
+          volumeMounts:
+            - { name: results, mountPath: /results }
+      volumes:
+        - name: results
+          hostPath: { path: /results, type: Directory } # the kind node's /results = repo results/

@@ -20,10 +20,15 @@ def main():
     p.add_argument("--output", default="results/hist_dask.txt")
     p.add_argument("--max-events", type=int)
     p.add_argument("--scheduler", help="e.g. tcp://localhost:8786. If not given, start a LocalCluster")
-    p.add_argument("--workers", type=int, default=4, help="LocalCluster size (ignored with --scheduler)")
+    p.add_argument("--workers", type=int, help="LocalCluster size (default 4). With --scheduler: wait for this many workers")
     a = p.parse_args()
 
-    client = Client(a.scheduler) if a.scheduler else Client(LocalCluster(n_workers=a.workers, threads_per_worker=1))
+    if a.scheduler:
+        client = Client(a.scheduler)
+        if a.workers:
+            client.wait_for_workers(a.workers, timeout=300)  # pods can still be starting
+    else:
+        client = Client(LocalCluster(n_workers=a.workers or 4, threads_per_worker=1))
     n = len(client.nthreads())
     # read on a worker: with a remote cluster, --input is a path inside the cluster
     stop = a.max_events or client.submit(num_entries, a.input).result()
