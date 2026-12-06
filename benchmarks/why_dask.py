@@ -26,6 +26,15 @@ def in_process(env):
     return float(subprocess.check_output(cmd, env={**os.environ, **env}, text=True))
 
 
+def in_image(*docker_args):
+    """The same timing inside the slim k8s worker image `hep-dask` (built by `make k8s-up`), under plain Docker."""
+    f, n = "/data/" + os.path.basename(DATA), N_EVENTS
+    code = (f"import time; from src.impl_columnar import process_range as p; p('{f}', 0, {n}); "
+            f"t = time.perf_counter(); p('{f}', 0, {n}); print(time.perf_counter() - t)")
+    mount = f"{os.path.dirname(os.path.abspath(DATA))}:/data:ro"
+    return float(subprocess.check_output(["docker", "run", "--rm", *docker_args, "-v", mount, "hep-dask", "python", "-c", code], text=True))
+
+
 def in_dask_worker(trim):
     os.environ.pop("MALLOC_TRIM_THRESHOLD_", None)  # the nanny sets it in this process too; spawned workers inherit it
     with dask.config.set({TRIM: trim}), LocalCluster(n_workers=1, threads_per_worker=1) as cluster, Client(cluster) as c:
@@ -36,6 +45,8 @@ def in_dask_worker(trim):
 
 if __name__ == "__main__":
     rows = [("Plain process", in_process({})),
+            ("Worker image `hep-dask`, plain Docker", in_image()),
+            ("Worker image `hep-dask`, Docker `--cpus=1` (as the pod limit)", in_image("--cpus=1")),
             ("Plain process + `MALLOC_TRIM_THRESHOLD_=65536`", in_process({"MALLOC_TRIM_THRESHOLD_": "65536"})),
             ("Dask worker, default config (sets `MALLOC_TRIM_THRESHOLD_=65536`)", in_dask_worker(65536)),
             ("Dask worker, `MALLOC_TRIM_THRESHOLD_` not set", in_dask_worker(None))]

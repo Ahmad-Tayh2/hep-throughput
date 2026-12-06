@@ -2,7 +2,7 @@
 DATA := data/Run2012BC_DoubleMuParked_Muons.root
 URL := root://eospublic.cern.ch//eos/opendata/cms/derived-data/AOD2NanoAODOutreachTool/Run2012BC_DoubleMuParked_Muons.root
 
-.PHONY: data sample build test bench plots k8s-up k8s-bench k8s-down
+.PHONY: data sample build test bench df102 plots k8s-up k8s-bench k8s-down
 
 data: $(DATA)
 $(DATA):
@@ -22,6 +22,12 @@ bench: build $(DATA)
 	python -m benchmarks.run
 	python -m benchmarks.plot_scaling
 	python -m benchmarks.why_scaling > results/why_scaling.md
+
+# Cross-check with ROOT tutorial df102 on the local file (it prints the events passing each cut)
+df102: $(DATA)
+	mkdir -p build && sed 's#root://eospublic.cern.ch//eos/opendata/cms/derived-data/AOD2NanoAODOutreachTool/#$(CURDIR)/data/#' \
+	  $$(root-config --tutdir)/analysis/dataframe/df102_NanoAODDimuonAnalysis.C > build/df102_NanoAODDimuonAnalysis.C
+	cd build && root -b -q -l df102_NanoAODDimuonAnalysis.C
 
 plots: $(DATA)
 	python -m src.impl_columnar --input $(DATA) --output results/hist_columnar.txt
@@ -43,6 +49,7 @@ k8s-up:
 k8s-bench: build $(DATA)
 	kubectl port-forward svc/hep-scheduler 8786:8786 & pf=$$!; sleep 3; \
 	python -m benchmarks.run --k8s && python -m benchmarks.plot_scaling --k8s; s=$$?; kill $$pf; exit $$s
+	python -m benchmarks.why_dask > results/why_dask.md
 
 k8s-down:
 	kind delete cluster --name hep

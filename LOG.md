@@ -167,3 +167,12 @@
 - Decision: no `helm/kind-action`. kind/kubectl/helm are already pinned in environment.yml, so CI uses the same versions and the same `make k8s-up` as the laptop.
 - First run green: test 44 s, **k8s 3 min 22 s**. The log shows "events 10000 in_range 4478 workers 2" and "k8s == columnar". This also shows `make k8s-up` works on a clean machine.
 - **Part K complete.**
+
+## C4 Final README + clean-machine check
+- `make k8s-down` (user: keep the Dask defaults).
+- No notebook-only numbers. Three README facts came from scratch scripts, now in the repo:
+  - `build/dimuon` prints under/overflow (112,529 below / 7,909 above).
+  - New `make df102` runs the tutorial on the local file (31,104,343 / 24,067,843).
+  - `why_dask.py` has 2 Docker rows (worker image: 20.1 s, `--cpus=1`: 20.5 s) and runs in `make k8s-bench`. Rerun numbers: plain 19.9, Dask default 27.1, Dask unset 19.9. README updated to these.
+- README: 5-way intro, Reproduce section rewritten with `make` targets (test, data, plots, df102, bench, k8s-up/bench/down, kill_worker, Job, docker).
+- **Clean-machine check:** fresh `git clone` of the commit → `docker build` → `docker run`: **10 passed**. Image 5.39 GB.
