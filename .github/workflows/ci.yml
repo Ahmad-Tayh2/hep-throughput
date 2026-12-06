@@ -15,3 +15,22 @@ jobs:
       - run: ruff check .
       - run: make build
       - run: make test
+
+  k8s: # #5 on a real kind cluster, on the 10k sample (same `make k8s-up` as the laptop)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+      - run: mkdir -p data && cp tests/data/sample_10k.root data/ # the cluster mounts data/ as /data
+      - run: make k8s-up
+      - run: |
+          kubectl port-forward svc/hep-scheduler 8786:8786 & sleep 3
+          python -m src.impl_dask --scheduler tcp://localhost:8786 --workers 2 --input /data/sample_10k.root --output k8s.txt
+          python -m src.impl_columnar --input tests/data/sample_10k.root --output columnar.txt
+          cmp k8s.txt columnar.txt && echo "k8s == columnar"
