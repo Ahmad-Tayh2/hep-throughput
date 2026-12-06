@@ -36,5 +36,6 @@ int main(int argc, char **argv)
    std::ofstream out(argv[2]);
    for (int i = 1; i <= h->GetNbinsX(); ++i)
       out << (long long)h->GetBinContent(i) << "\n";
-   std::cout << "selected " << *n << " in_range " << (long long)h->Integral() << "\n";
+   std::cout << "selected " << *n << " in_range " << (long long)h->Integral() << " below "
+             << (long long)h->GetBinContent(0) << " above " << (long long)h->GetBinContent(h->GetNbinsX() + 1) << "\n";
 }

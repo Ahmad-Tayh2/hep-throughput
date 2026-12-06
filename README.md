@@ -66,11 +66,12 @@ compared with plain multiprocessing (#3), not multi-machine scaling.
 With 6 workers it is 1.38× slower than #3 (8.97 s vs 6.52 s). Measured, not guessed
 ([results/why_dask.md](results/why_dask.md)):
 - Scheduling, serialisation and pod start-up are small: the fixed cost of a 10k-event run is 0.7 s vs 0.4 s for #3.
-- The container image and the 1-CPU pod limit change nothing: 21.0 s and 20.8 s vs 20.5 s for one full-file task.
+- The container image and the 1-CPU pod limit change nothing: one full-file task takes 20.1 s in the worker image
+  and 20.5 s with `--cpus=1`, vs 19.9 s in a plain process.
 - The cost is a Dask default. To keep worker memory low, the Dask nanny starts workers with
   `MALLOC_TRIM_THRESHOLD_=65536`, so glibc returns freed memory to the OS at once. This code allocates large arrays
-  for every chunk, so one full-file task takes **28.8 s** in a default Dask worker, against **21.1 s** with the
-  variable unset (20.9 s in a plain process).
+  for every chunk, so one full-file task takes **27.1 s** in a default Dask worker, against **19.9 s** with the
+  variable unset. The benchmark keeps Dask's defaults.
 
 ![Dask dashboard during a 6-worker run](plots/dask_dashboard.png)
 
@@ -78,15 +79,22 @@ With 6 workers it is 1.38× slower than #3 (8.97 s vs 6.52 s). Measured, not gue
 
 ```bash
 conda env create -f environment.yml && conda activate hep
-python -m src.make_sample                       # tests/data/sample_10k.root (already committed)
-$(root-config --cxx) -O2 -o build/dimuon cpp/dimuon.cpp $(root-config --cflags --libs)
-pytest                                          # all implementations agree on the sample
-python -m benchmarks.run                        # results/benchmark.md
-python -m benchmarks.plot_scaling               # plots/scaling.png
+make test        # compile the C++, then check that all 5 implementations agree on the committed 10k sample
+make data        # download the 2.2 GB file with xrdcp into data/
+make plots       # full-file histogram, spectrum plot and Z fit
+make df102       # ROOT tutorial df102 on the same file: events passing each cut
+make bench       # benchmark table, scaling plot and why_scaling (~10 min)
+
+make k8s-up      # kind cluster + Dask operator + DaskCluster (~3 min, needs ~12 GB free disk)
+make k8s-bench   # benchmarks again with #5 on the cluster, plus why_dask (~20 min)
+k8s/kill_worker.sh                                # kill a worker mid-run: same histogram
+kubectl apply -f k8s/job.yaml                     # the driver as a Kubernetes Job
+make k8s-down
+
+docker build -t hep-throughput . && docker run --rm hep-throughput   # the tests, in a container
 ```
 
-The data file (2.2 GB) goes in `data/`:
-`xrdcp root://eospublic.cern.ch//eos/opendata/cms/derived-data/AOD2NanoAODOutreachTool/Run2012BC_DoubleMuParked_Muons.root data/`
+CI runs ruff, the build and the tests on every push, plus a job that runs #5 on a kind cluster.
 
 ## Data and citations
 
