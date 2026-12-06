@@ -161,3 +161,9 @@
 ## K6b Kill a worker mid-run (stretch)
 - `k8s/kill_worker.sh`: scale to 2, start the full run, delete one worker pod after 10 s, compare.
 - Result: scheduler log "Remove worker ... hep-default-worker-0713c96ccb" mid-run, the run completed (61,540,413 events), **histogram identical**. Run ~31 s vs ~18 s normal. Consistent with the lost task being re-run, but the log doesn't show the re-run itself.
+
+## K6a CI on kind (stretch)
+- New CI job `k8s`: same micromamba env, copies the sample into data/, `make k8s-up`, runs #5 via port-forward on /data/sample_10k.root, `cmp` with columnar.
+- Decision: no `helm/kind-action`. kind/kubectl/helm are already pinned in environment.yml, so CI uses the same versions and the same `make k8s-up` as the laptop.
+- First run green: test 44 s, **k8s 3 min 22 s**. The log shows "events 10000 in_range 4478 workers 2" and "k8s == columnar". This also shows `make k8s-up` works on a clean machine.
+- **Part K complete.**
