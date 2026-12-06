@@ -157,3 +157,7 @@
 - Trap: the nanny also sets the variable in the parent process, so a later "unset" cluster inherited it (the first why_dask run showed 27.8 s). The script now pops it and asserts the worker's real env.
 - I did **not** change the cluster config: the benchmark shows Dask defaults. Unsetting the var is an option for the user.
 - Dashboard screenshot (gstack browse; bun was in ~/.bun/bin, not on PATH) → `plots/dask_dashboard.png`. README: 5-way table, #5 section with the honest kind note and the measured cause.
+
+## K6b Kill a worker mid-run (stretch)
+- `k8s/kill_worker.sh`: scale to 2, start the full run, delete one worker pod after 10 s, compare.
+- Result: scheduler log "Remove worker ... hep-default-worker-0713c96ccb" mid-run, the run completed (61,540,413 events), **histogram identical**. Run ~31 s vs ~18 s normal. Consistent with the lost task being re-run, but the log doesn't show the re-run itself.
